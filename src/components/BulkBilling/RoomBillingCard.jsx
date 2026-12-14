@@ -5,7 +5,15 @@ import { calculateWaterBill, calculateElectricBill, calculateTotal, formatCurren
 export default function RoomBillingCard({ roomData, onPrint }) {
     const [waterMeter, setWaterMeter] = useState('');
     const [electricMeter, setElectricMeter] = useState('');
-    const [extras, setExtras] = useState([]);
+    const [extras, setExtras] = useState(() =>
+        Array.isArray(roomData.extras)
+            ? roomData.extras.map((item, idx) => ({
+                id: `${roomData.roomNumber}-extra-${idx}-${Date.now()}`,
+                name: item.name || '',
+                amount: item.amount ?? ''
+            }))
+            : []
+    );
     
     // Results
     const [waterResult, setWaterResult] = useState({ units: 0, amount: 0 });

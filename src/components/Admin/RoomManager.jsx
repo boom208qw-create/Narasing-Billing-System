@@ -7,10 +7,11 @@ export default function RoomManager() {
     const [rooms, setRooms] = useState([]);
     const [showModal, setShowModal] = useState(false);
     const [editingRoom, setEditingRoom] = useState(null);
+    const [selectedRoom, setSelectedRoom] = useState(null);
     const [formData, setFormData] = useState({
         roomNumber: '', tenantName: '', lastWaterMeter: 0,
         lastElectricMeter: 0, waterRate: 18, electricRate: 8,
-        roomRent: 0, isOccupied: true
+        roomRent: 0, isOccupied: true, extras: []
     });
     const [error, setError] = useState('');
     const { showToast, showConfirm } = useNotification();
@@ -41,10 +42,18 @@ export default function RoomManager() {
         try {
             const rates = await settingsAPI.getRates();
             setEditingRoom(null);
+            setSelectedRoom(null);
             setFormData({
                 roomNumber: '', tenantName: '', lastWaterMeter: 0,
                 lastElectricMeter: 0, waterRate: rates.waterRate, electricRate: rates.electricRate,
-                roomRent: 0, isOccupied: true
+                roomRent: rates.roomRent || 0, isOccupied: true,
+                extras: Array.isArray(rates.extras)
+                    ? rates.extras.map((item, idx) => ({
+                        id: `add-extra-${idx}-${Date.now()}`,
+                        name: item.name || '',
+                        amount: item.amount ?? ''
+                    }))
+                    : []
             });
             setError('');
             setShowModal(true);
@@ -55,9 +64,44 @@ export default function RoomManager() {
 
     function openEditModal(room) {
         setEditingRoom(room.roomNumber);
-        setFormData({ ...room });
+        setSelectedRoom(room.roomNumber);
+        setFormData({
+            ...room,
+            extras: Array.isArray(room.extras)
+                ? room.extras.map((item, idx) => ({
+                    id: `edit-extra-${idx}-${Date.now()}`,
+                    name: item.name || '',
+                    amount: item.amount ?? ''
+                }))
+                : []
+        });
         setError('');
         setShowModal(true);
+    }
+
+    function handleAddRoomExtra() {
+        setFormData(prev => ({
+            ...prev,
+            extras: [...(prev.extras || []), { id: `extra-${Date.now()}-${Math.random()}`, name: '', amount: '' }]
+        }));
+    }
+
+    function handleUpdateRoomExtra(id, field, value) {
+        setFormData(prev => ({
+            ...prev,
+            extras: (prev.extras || []).map(item =>
+                item.id === id
+                    ? { ...item, [field]: field === 'amount' ? (value === '' ? '' : Number(value)) : value }
+                    : item
+            )
+        }));
+    }
+
+    function handleRemoveRoomExtra(id) {
+        setFormData(prev => ({
+            ...prev,
+            extras: (prev.extras || []).filter(item => item.id !== id)
+        }));
     }
 
     async function handleSubmit(e) {
@@ -67,11 +111,29 @@ export default function RoomManager() {
             return;
         }
 
+        const hasUnnamedAmount = (formData.extras || []).some(item => !item.name.trim() && Number(item.amount) > 0);
+        if (hasUnnamedAmount) {
+            setError('กรุณากรอกชื่อรายการค่าใช้จ่ายเพิ่มเติมให้ครบถ้วน');
+            return;
+        }
+
+        const cleanedExtras = (formData.extras || [])
+            .map(item => ({
+                name: (item.name || '').trim(),
+                amount: Number(item.amount) || 0
+            }))
+            .filter(item => item.name !== '');
+
+        const payload = {
+            ...formData,
+            extras: cleanedExtras
+        };
+
         try {
             if (editingRoom) {
-                await roomAPI.update(editingRoom, formData);
+                await roomAPI.update(editingRoom, payload);
             } else {
-                await roomAPI.create(formData);
+                await roomAPI.create(payload);
             }
 
             setShowModal(false);
@@ -90,6 +152,9 @@ export default function RoomManager() {
         showConfirm(`ยืนยันลบห้อง ${roomNumber}?`, async () => {
             try {
                 await roomAPI.delete(roomNumber);
+                if (selectedRoom === roomNumber) {
+                    setSelectedRoom(null);
+                }
                 loadData();
                 showToast(`ลบห้อง ${roomNumber} สำเร็จ`, 'success');
             } catch (err) {
@@ -167,7 +232,19 @@ export default function RoomManager() {
                         <tbody>
                             {currentRooms.length > 0 ? (
                                 currentRooms.map(room => (
-                                    <tr key={room.roomNumber}>
+                                    <tr
+                                        key={room.roomNumber}
+                                        className={`room-row ${selectedRoom === room.roomNumber ? 'selected-row' : ''}`}
+                                        onClick={() => openEditModal(room)}
+                                        onKeyDown={(e) => {
+                                            if (e.key === 'Enter' || e.key === ' ') {
+                                                e.preventDefault();
+                                                openEditModal(room);
+                                            }
+                                        }}
+                                        tabIndex={0}
+                                        title={`คลิกเพื่อแก้ไขห้อง ${room.roomNumber}`}
+                                    >
                                         <td className="room-cell">{room.roomNumber}</td>
                                         <td>{room.tenantName || '-'}</td>
                                         <td>
@@ -180,11 +257,11 @@ export default function RoomManager() {
                                         <td className="align-right">{room.waterRate}</td>
                                         <td className="align-right">{room.electricRate}</td>
                                         <td className="align-right">{room.roomRent.toLocaleString()}</td>
-                                        <td className="actions-col">
-                                            <button className="icon-btn edit-icon" onClick={() => openEditModal(room)} title="แก้ไข">
+                                        <td className="actions-col" onClick={(e) => e.stopPropagation()}>
+                                            <button className="icon-btn edit-icon" onClick={(e) => { e.stopPropagation(); openEditModal(room); }} title="แก้ไข">
                                                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7" /><path d="M18.5 2.5a2.121 2.121 0 013 3L12 15l-4 1 1-4 9.5-9.5z" /></svg>
                                             </button>
-                                            <button className="icon-btn delete-icon" onClick={() => handleDelete(room.roomNumber)} title="ลบ">
+                                            <button className="icon-btn delete-icon" onClick={(e) => { e.stopPropagation(); handleDelete(room.roomNumber); }} title="ลบ">
                                                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><polyline points="3 6 5 6 21 6" /><path d="M19 6v14a2 2 0 01-2 2H7a2 2 0 01-2-2V6m3 0V4a2 2 0 012-2h4a2 2 0 012 2v2" /></svg>
                                             </button>
                                         </td>
@@ -305,6 +382,48 @@ export default function RoomManager() {
                                         <option value="false">ว่าง</option>
                                     </select>
                                 </div>
+                            </div>
+
+                            {/* Room Extra Charges */}
+                            <div className="room-modal-extras">
+                                <div className="room-modal-extras-header">
+                                    <label>ค่าใช้จ่ายอื่นๆ / เพิ่มเติม</label>
+                                    <button type="button" className="room-add-extra-btn" onClick={handleAddRoomExtra}>
+                                        + เพิ่มค่าใช้จ่าย
+                                    </button>
+                                </div>
+                                {formData.extras && formData.extras.length > 0 ? (
+                                    <div className="room-modal-extras-list">
+                                        {formData.extras.map(extra => (
+                                            <div className="room-modal-extra-row" key={extra.id}>
+                                                <input
+                                                    type="text"
+                                                    className="input"
+                                                    placeholder="ชื่อรายการ (เช่น ค่าขยะ, Wi-Fi)"
+                                                    value={extra.name}
+                                                    onChange={e => handleUpdateRoomExtra(extra.id, 'name', e.target.value)}
+                                                />
+                                                <input
+                                                    type="number"
+                                                    className="input room-extra-amount"
+                                                    placeholder="บาท"
+                                                    value={extra.amount}
+                                                    onChange={e => handleUpdateRoomExtra(extra.id, 'amount', e.target.value)}
+                                                />
+                                                <button
+                                                    type="button"
+                                                    className="room-remove-extra-btn"
+                                                    onClick={() => handleRemoveRoomExtra(extra.id)}
+                                                    title="ลบรายการ"
+                                                >
+                                                    ✕
+                                                </button>
+                                            </div>
+                                        ))}
+                                    </div>
+                                ) : (
+                                    <p className="room-extras-empty">ไม่มีค่าใช้จ่ายเพิ่มเติม</p>
+                                )}
                             </div>
 
                             {error && <p className="form-error">{error}</p>}

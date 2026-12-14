@@ -31,6 +31,13 @@ const roomSchema = new mongoose.Schema({
         type: Number,
         default: 0
     },
+    extras: {
+        type: [{
+            name: { type: String, trim: true, default: '' },
+            amount: { type: Number, default: 0 }
+        }],
+        default: []
+    },
     lastBillingDate: {
         type: Date,
         default: null

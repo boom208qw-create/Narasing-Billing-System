@@ -66,6 +66,207 @@
     gap: var(--space-sm);
 }
 
+.default-rate-actions {
+    margin-top: var(--space-lg);
+}
+
+/* ============ DEFAULT EXTRA CHARGES ============ */
+.default-extras-section {
+    margin-top: var(--space-lg);
+    padding-top: var(--space-lg);
+    border-top: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.extras-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-sm);
+    margin-bottom: var(--space-md);
+    flex-wrap: wrap;
+}
+
+.extras-title {
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: var(--text-secondary);
+    letter-spacing: 0.02em;
+}
+
+.add-extra-rate-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 8px 14px;
+    background: rgba(59, 130, 246, 0.14);
+    border: 1px dashed rgba(96, 165, 250, 0.45);
+    border-radius: 10px;
+    color: #93c5fd;
+    font-size: 0.85rem;
+    font-weight: 600;
+    font-family: var(--font-thai);
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.add-extra-rate-btn svg {
+    width: 15px;
+    height: 15px;
+}
+
+.add-extra-rate-btn:hover {
+    background: rgba(59, 130, 246, 0.24);
+    border-color: #60a5fa;
+    color: #ffffff;
+    transform: translateY(-1px);
+}
+
+.extras-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.extra-item-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.extra-name-input {
+    flex: 1.5;
+    min-width: 0;
+    padding: 10px 14px;
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 10px;
+    color: var(--text-primary);
+    font-size: 0.92rem;
+    font-family: var(--font-thai);
+}
+
+.extra-amount-wrap {
+    position: relative;
+    flex: 1;
+    min-width: 120px;
+    max-width: 180px;
+    display: flex;
+    align-items: center;
+}
+
+.extra-amount-input {
+    width: 100%;
+    padding: 10px 44px 10px 12px;
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 10px;
+    color: var(--text-primary);
+    font-size: 0.95rem;
+    font-weight: 600;
+    font-family: var(--font-thai);
+    text-align: right;
+}
+
+.extra-unit-label {
+    position: absolute;
+    right: 12px;
+    font-size: 0.78rem;
+    color: var(--text-muted);
+    pointer-events: none;
+}
+
+.remove-extra-rate-btn {
+    width: 38px;
+    height: 38px;
+    flex-shrink: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background: rgba(239, 68, 68, 0.1);
+    border: 1px solid rgba(239, 68, 68, 0.22);
+    border-radius: 10px;
+    color: #f87171;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.remove-extra-rate-btn svg {
+    width: 16px;
+    height: 16px;
+}
+
+.remove-extra-rate-btn:hover {
+    background: rgba(239, 68, 68, 0.22);
+    border-color: rgba(239, 68, 68, 0.45);
+    color: #fecaca;
+}
+
+.extras-empty-hint {
+    font-size: 0.84rem;
+    color: var(--text-muted);
+    background: rgba(255, 255, 255, 0.025);
+    border: 1px dashed rgba(255, 255, 255, 0.08);
+    border-radius: 10px;
+    padding: 12px 14px;
+    margin: 0;
+}
+
+/* ============ PER-ROOM EXTRAS COLUMN ============ */
+.room-extras-cell {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+
+.room-extras-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+
+.extra-tag {
+    display: inline-flex;
+    align-items: center;
+    padding: 3px 10px;
+    border-radius: var(--radius-full);
+    background: rgba(59, 130, 246, 0.14);
+    border: 1px solid rgba(96, 165, 250, 0.25);
+    color: #93c5fd;
+    font-size: 0.78rem;
+    font-weight: 500;
+    white-space: nowrap;
+}
+
+.no-extras-text {
+    color: var(--text-muted);
+    font-size: 0.85rem;
+}
+
+.edit-room-extras-btn {
+    padding: 5px 10px;
+    background: rgba(255, 255, 255, 0.06);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    border-radius: 8px;
+    color: var(--text-secondary);
+    font-size: 0.78rem;
+    font-weight: 600;
+    font-family: var(--font-thai);
+    cursor: pointer;
+    white-space: nowrap;
+    transition: all 0.2s ease;
+}
+
+.edit-room-extras-btn:hover {
+    background: rgba(59, 130, 246, 0.18);
+    border-color: rgba(96, 165, 250, 0.4);
+    color: #93c5fd;
+}
+
+.room-extras-modal {
+    max-width: 540px;
+}
+
 .apply-all-btn {
     padding: 12px 22px;
     background: linear-gradient(135deg, #10b981 0%, #06b6d4 100%);
@@ -149,6 +350,19 @@
     .rate-actions button {
         flex: 1;
     }
+
+    .extra-item-row {
+        flex-wrap: wrap;
+    }
+
+    .extra-name-input {
+        flex: 1 1 100%;
+    }
+
+    .extra-amount-wrap {
+        flex: 1;
+        max-width: none;
+    }
 }
 
 /* ============ LIGHT THEME OVERRIDES ============ */
@@ -158,15 +372,57 @@
 }
 
 :root.light-theme .rate-input-group .input,
-:root.light-theme .inline-input {
+:root.light-theme .inline-input,
+:root.light-theme .extra-name-input,
+:root.light-theme .extra-amount-input {
     background: var(--bg-input);
     border-color: var(--border-color);
 }
 
 :root.light-theme .rate-input-group .input:focus,
-:root.light-theme .inline-input:focus {
+:root.light-theme .inline-input:focus,
+:root.light-theme .extra-name-input:focus,
+:root.light-theme .extra-amount-input:focus {
     background: var(--bg-input-focus);
     border-color: var(--accent-primary);
+}
+
+:root.light-theme .default-extras-section {
+    border-top-color: rgba(15, 23, 42, 0.08);
+}
+
+:root.light-theme .add-extra-rate-btn {
+    background: rgba(37, 99, 235, 0.08);
+    border-color: rgba(37, 99, 235, 0.35);
+    color: #2563eb;
+}
+
+:root.light-theme .add-extra-rate-btn:hover {
+    background: rgba(37, 99, 235, 0.16);
+    color: #1d4ed8;
+}
+
+:root.light-theme .extras-empty-hint {
+    background: rgba(15, 23, 42, 0.025);
+    border-color: rgba(15, 23, 42, 0.12);
+}
+
+:root.light-theme .extra-tag {
+    background: rgba(37, 99, 235, 0.1);
+    border-color: rgba(37, 99, 235, 0.25);
+    color: #1d4ed8;
+}
+
+:root.light-theme .edit-room-extras-btn {
+    background: rgba(15, 23, 42, 0.04);
+    border-color: rgba(15, 23, 42, 0.12);
+    color: var(--text-secondary);
+}
+
+:root.light-theme .edit-room-extras-btn:hover {
+    background: rgba(37, 99, 235, 0.12);
+    border-color: rgba(37, 99, 235, 0.35);
+    color: #1d4ed8;
 }
 
 :root.light-theme .saved-msg {

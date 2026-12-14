@@ -32,7 +32,8 @@ settingsSchema.statics.defaults = {
     footerText: '',
     waterRate: 0,
     electricRate: 0,
-    roomRent: 0
+    roomRent: 0,
+    extras: []
 };
 
 // Get all settings for a specific user as a flat object
